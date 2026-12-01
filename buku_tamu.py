@@ -341,4 +341,19 @@ else:
                     data_grafik = susun_data_grafik_tujuan(tabel_output)
                     if data_grafik:
                         st.markdown("**📊 Grafik Jumlah Kunjungan per Tujuan**")
-                        st.bar_chart(data_grafik, color="#F15A23
+                        st.bar_chart(data_grafik, color="#F15A23")
+
+                    st.table(tabel_output)
+
+                    st.download_button(
+                        label="⬇️ Unduh Rekapitulasi (CSV)",
+                        data=buat_csv_bytes(tabel_output),
+                        file_name=f"rekap_tamu_bni_{sekarang_wita.strftime('%Y%m%d_%H%M%S')}.csv",
+                        mime="text/csv",
+                    )
+                else:
+                    st.info("Tidak ada data ditemukan untuk kriteria tersebut.")
+            except Exception as e:
+                st.error(f"Error memuat data: {e}")
+    elif pwd:
+        st.error("Sandi Salah!")
