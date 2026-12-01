@@ -196,7 +196,7 @@ menu = st.sidebar.selectbox("Menu Navigasi", ["Form Kunjungan", "Buka Rekapitula
 if menu == "Form Kunjungan":
     tampil_header_bni(
         judul="Digital Log Kunjungan BNI",
-        subjudul="Sistem Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk",
+        subjudul="Sistem Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk. KCU Manado",
         slogan="Melayani Negeri, Kebanggaan Bangsa",
         info_kanan=f"{sekarang_wita.strftime('%d-%m-%Y | %H:%M')} WITA",
     )
