@@ -335,37 +335,10 @@ else:
                 if data:
                     tabel_output = susun_baris_tabel(data)
 
-                    # Ringkasan metrik untuk memudahkan pelaporan
-                    tujuan_valid = [row["Tujuan"] for row in tabel_output if row["Tujuan"] != "-"]
-                    if tujuan_valid:
-                        tujuan_terbanyak = max(set(tujuan_valid), key=tujuan_valid.count)
-                    else:
-                        tujuan_terbanyak = "-"
-
-                    nama_unik = len({row["Nama"].lower() for row in tabel_output if row["Nama"] != "-"})
-
-                    m1, m2, m3 = st.columns(3)
-                    m1.metric("Total Kunjungan", len(tabel_output))
-                    m2.metric("Nama Unik", nama_unik)
-                    m3.metric("Tujuan Terbanyak", tujuan_terbanyak)
+                    st.metric("Total Kunjungan", len(tabel_output))
 
                     # Grafik ringkasan tujuan kunjungan
                     data_grafik = susun_data_grafik_tujuan(tabel_output)
                     if data_grafik:
                         st.markdown("**📊 Grafik Jumlah Kunjungan per Tujuan**")
-                        st.bar_chart(data_grafik, color="#F15A23")
-
-                    st.table(tabel_output)
-
-                    st.download_button(
-                        label="⬇️ Unduh Rekapitulasi (CSV)",
-                        data=buat_csv_bytes(tabel_output),
-                        file_name=f"rekap_tamu_bni_{sekarang_wita.strftime('%Y%m%d_%H%M%S')}.csv",
-                        mime="text/csv",
-                    )
-                else:
-                    st.info("Tidak ada data ditemukan untuk kriteria tersebut.")
-            except Exception as e:
-                st.error(f"Error memuat data: {e}")
-    elif pwd:
-        st.error("Sandi Salah!")
+                        st.bar_chart(data_grafik, color="#F15A23
