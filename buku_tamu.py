@@ -66,9 +66,9 @@ def susun_baris_tabel(rows) -> list[dict]:
         kode_kunjungan, tujuan_murni = pisahkan_kode_dan_tujuan(r[5])
         hasil.append({
             "No. Kunjungan": kode_kunjungan,
+            "Nama": str(r[2]).strip() if r[2] else "-",
             "Tanggal": str(r[0]) if r[0] else "-",
             "Jam": format_jam(r[1]),
-            "Nama": str(r[2]).strip() if r[2] else "-",
             "Alamat": str(r[3]).strip() if r[3] else "-",
             "Kontak": str(r[4]).strip() if r[4] else "-",
             "Tujuan": tujuan_murni,
@@ -79,7 +79,7 @@ def susun_baris_tabel(rows) -> list[dict]:
 def buat_csv_bytes(data_tabel: list[dict]) -> bytes:
     """Membuat file CSV UTF-8 dengan BOM agar nyaman dibuka di Excel."""
     buffer = io.StringIO()
-    kolom = ["No. Kunjungan", "Tanggal", "Jam", "Nama", "Alamat", "Kontak", "Tujuan"]
+    kolom = ["No. Kunjungan", "Nama", "Tanggal", "Jam", "Alamat", "Kontak", "Tujuan"]
     writer = csv.DictWriter(buffer, fieldnames=kolom)
     writer.writeheader()
     writer.writerows(data_tabel)
@@ -183,11 +183,6 @@ if menu == "Form Kunjungan":
             "Lainnya",
         ],
     )
-    tujuan_lainnya = (
-        st.text_input("Tuliskan Tujuan Lainnya")
-        if pilihan_tujuan == "Lainnya"
-        else ""
-    )
 
     # Diletakkan di dalam st.form agar tidak memicu rerun sebelum tombol simpan ditekan
     with st.form("form_tamu", clear_on_submit=True):
@@ -200,11 +195,7 @@ if menu == "Form Kunjungan":
             nama_bersih = nama.strip()
             telp_bersih = telp.strip()
             alamat_bersih = alamat.strip()
-
-            if pilihan_tujuan == "Lainnya":
-                tujuan_bersih = tujuan_lainnya.strip()
-            else:
-                tujuan_bersih = pilihan_tujuan
+            tujuan_bersih = pilihan_tujuan
 
             if nama_bersih and telp_bersih and alamat_bersih:
                 if not validasi_nomor_kontak(telp_bersih):
