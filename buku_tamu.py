@@ -4,7 +4,7 @@ import os
 from datetime import datetime, timedelta, timezone
 import streamlit as st
 from fungsi_database import get_db_connection, init_db
-from tampilan import atur_tampilan_bni, tampil_header_bni, tampil_kartu_bukti
+from tampilan import atur_tampilan_bni
 
 # KONFIGURASI HALAMAN
 st.set_page_config(page_title="Digital Log Kunjungan BNI", page_icon="🏦", layout="wide")
@@ -88,6 +88,43 @@ def validasi_nomor_kontak(nomor: str) -> bool:
     """Memastikan nomor telepon/WA memiliki minimal 8 digit angka (boleh diawali '+')."""
     bersih = nomor.replace("+", "").replace("-", "").replace(" ", "").strip()
     return bersih.isdigit() and len(bersih) >= 8
+
+
+def tampil_header_bni(
+    judul="Digital Log Kunjungan BNI",
+    subjudul="Sistem Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk",
+    info_kanan="",
+):
+    badge_html = (
+        f'<div class="bni-badge-waktu">{info_kanan}</div>'
+        if info_kanan
+        else '<div class="bni-badge-waktu">BNI Digital Log</div>'
+    )
+    st.markdown(
+        f"""
+        <div class="bni-banner">
+            <div>
+                <h1 class="bni-banner-title">🏦 {judul}</h1>
+                <p class="bni-banner-sub">{subjudul}</p>
+            </div>
+            {badge_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def tampil_kartu_bukti(kode_kunjungan, nama_tamu, tujuan):
+    st.markdown(
+        f"""
+        <div class="bni-ticket-card">
+            <div style="color:#006677; font-weight:700; font-size:13px; letter-spacing:0.6px;">BUKTI REGISTRASI KUNJUNGAN BNI</div>
+            <div class="bni-ticket-code">{kode_kunjungan}</div>
+            <div style="color:#1E293B; font-size:14px;">Nama: <b>{nama_tamu}</b> &bull; Tujuan: <b>{tujuan}</b></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 sekarang_wita = waktu_wita_sekarang()
