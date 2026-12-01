@@ -116,7 +116,7 @@ def validasi_nomor_kontak(nomor: str) -> bool:
 
 def tampil_header_bni(
     judul="Digital Log Kunjungan BNI",
-    subjudul="Sistem Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk",
+    subjudul="Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk",
     slogan="Melayani Negeri, Kebanggaan Bangsa",
     info_kanan="",
 ):
