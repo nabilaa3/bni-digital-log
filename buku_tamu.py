@@ -222,24 +222,22 @@ if menu == "Form Kunjungan":
     st.markdown("<div class='bni-title'>📝 Buku Tamu</div>", unsafe_allow_html=True)
     st.caption(f"{sapaan_waktu_bni(sekarang_wita)}! Silakan isi data kunjungan Anda pada formulir di bawah ini.")
 
-    pilihan_tujuan = st.selectbox(
-        "Tujuan Kunjungan",
-        [
-            "Akad Kredit",
-            "Ada Janji",
-            "Pembukaan Rekening / Layanan CS",
-            "Pengantaran Dokumen",
-            "Konsultasi Pinjaman / KUR",
-            "Lainnya",
-        ],
-    )
-
     # Diletakkan di dalam st.form agar tidak memicu rerun sebelum tombol simpan ditekan
     with st.form("form_tamu", clear_on_submit=True):
-        col1, col2 = st.columns(2)
-        nama = col1.text_input("Nama")
-        telp = col2.text_input("Nomor Telepon / WA")
+        nama = st.text_input("Nama")
+        telp = st.text_input("Nomor Telepon / WA")
         alamat = st.text_area("Alamat")
+        pilihan_tujuan = st.selectbox(
+            "Tujuan Kunjungan",
+            [
+                "Akad Kredit",
+                "Ada Janji",
+                "Pembukaan Rekening / Layanan CS",
+                "Pengantaran Dokumen",
+                "Konsultasi Pinjaman / KUR",
+                "Lainnya",
+            ],
+        )
 
         if st.form_submit_button("Simpan Data"):
             nama_bersih = nama.strip()
