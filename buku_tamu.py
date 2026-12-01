@@ -25,7 +25,7 @@ def bersihkan_tujuan(nilai) -> str:
     if nilai is None:
         return "-"
     teks = str(nilai).strip()
-    if teks in ("", ".", "-"):
+    if teks in ("", ".", "•", "-"):
         return "-"
     return teks
 
@@ -49,6 +49,8 @@ def pisahkan_kode_dan_tujuan(nilai_tujuan) -> tuple[str, str]:
     if not nilai_tujuan:
         return "-", "-"
     teks = str(nilai_tujuan).strip()
+    if teks in (".", "•"):
+        return "-", "-"
     cocok = re.match(r"^\[(BNI-\d+)\]\s*(.*)$", teks)
     if cocok:
         kode = cocok.group(1).strip() or "-"
@@ -170,6 +172,23 @@ if menu == "Form Kunjungan":
     st.markdown("<div class='bni-title'>📝 Buku Tamu</div>", unsafe_allow_html=True)
     st.caption(f"{sapaan_waktu_bni(sekarang_wita)}! Silakan isi data kunjungan Anda pada formulir di bawah ini.")
 
+    pilihan_tujuan = st.selectbox(
+        "Tujuan Kunjungan",
+        [
+            "Akad Kredit",
+            "Ada Janji",
+            "Pembukaan Rekening / Layanan CS",
+            "Pengantaran Dokumen",
+            "Konsultasi Pinjaman / KUR",
+            "Lainnya",
+        ],
+    )
+    tujuan_lainnya = (
+        st.text_input("Tuliskan Tujuan Lainnya")
+        if pilihan_tujuan == "Lainnya"
+        else ""
+    )
+
     # Diletakkan di dalam st.form agar tidak memicu rerun sebelum tombol simpan ditekan
     with st.form("form_tamu", clear_on_submit=True):
         col1, col2 = st.columns(2)
@@ -177,32 +196,15 @@ if menu == "Form Kunjungan":
         telp = col2.text_input("Nomor Telepon / WA")
         alamat = st.text_area("Alamat")
 
-        c_tujuan1, c_tujuan2 = st.columns([1, 1.5])
-        kategori_cepat = c_tujuan1.selectbox(
-            "Kategori Tujuan (Opsional)",
-            [
-                "Ketik Manual di Kolom Tujuan",
-                "Akad Kredit",
-                "Ada Janji",
-                "Pembukaan Rekening / Layanan CS",
-                "Pengantaran Dokumen",
-                "Konsultasi Pinjaman / KUR",
-            ],
-        )
-        tujuan = c_tujuan2.text_input("Tujuan")
-
         if st.form_submit_button("Simpan Data"):
             nama_bersih = nama.strip()
             telp_bersih = telp.strip()
             alamat_bersih = alamat.strip()
-            tujuan_manual = tujuan.strip()
 
-            if tujuan_manual:
-                tujuan_bersih = tujuan_manual
-            elif kategori_cepat != "Ketik Manual di Kolom Tujuan":
-                tujuan_bersih = kategori_cepat
+            if pilihan_tujuan == "Lainnya":
+                tujuan_bersih = tujuan_lainnya.strip()
             else:
-                tujuan_bersih = ""
+                tujuan_bersih = pilihan_tujuan
 
             if nama_bersih and telp_bersih and alamat_bersih:
                 if not validasi_nomor_kontak(telp_bersih):
