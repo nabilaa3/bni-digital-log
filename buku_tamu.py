@@ -217,6 +217,8 @@ if menu == "Form Kunjungan":
         info_kanan=f"{sekarang_wita.strftime('%d-%m-%Y | %H:%M')} WITA",
     )
 
+    tampil_logo_bni("BNI.png")
+
     st.markdown("<div class='bni-title'>📝 Buku Tamu</div>", unsafe_allow_html=True)
     st.caption(f"{sapaan_waktu_bni(sekarang_wita)}! Silakan isi data kunjungan Anda pada formulir di bawah ini.")
 
