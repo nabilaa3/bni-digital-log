@@ -151,6 +151,56 @@ def tampil_kartu_bukti(kode_kunjungan, nama_tamu, tujuan):
     )
 
 
+def tampil_logo_bni(path_logo="BNI.png"):
+    """Menampilkan logo BNI dengan bingkai kartu lembut agar lebih menyatu dengan halaman."""
+    if os.path.exists(path_logo):
+        c1, c2, c3 = st.columns([1.8, 1.4, 1.8])
+        with c2:
+            st.markdown(
+                """
+                <div style="
+                    background: linear-gradient(135deg, #FFFFFF 0%, #F4F9FA 100%);
+                    border: 1px solid #D8E6EA;
+                    border-bottom: 3px solid #F15A23;
+                    border-radius: 14px;
+                    padding: 14px 18px;
+                    text-align: center;
+                    box-shadow: 0 4px 14px rgba(0, 102, 119, 0.06);
+                    margin-bottom: 10px;
+                ">
+                """,
+                unsafe_allow_html=True,
+            )
+            st.image(path_logo, width=180)
+            st.markdown("</div>", unsafe_allow_html=True)
+
+
+def tampil_grafik_tujuan_bni(data_grafik: dict[str, int]):
+    """Menampilkan grafik kunjungan per tujuan dengan wadah kartu yang lebih rapi."""
+    if not data_grafik:
+        return
+    urut_grafik = dict(sorted(data_grafik.items(), key=lambda item: item[1], reverse=True))
+    st.markdown(
+        """
+        <div style="
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-left: 4px solid #006677;
+            border-radius: 12px;
+            padding: 16px 18px 8px 18px;
+            margin: 12px 0 18px 0;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        ">
+            <div style="color:#006677; font-weight:700; font-size:15px; margin-bottom:6px;">
+                📊 Ringkasan Kunjungan per Tujuan
+            </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.bar_chart(urut_grafik, color="#006677", height=260)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
 sekarang_wita = waktu_wita_sekarang()
 
 # SIDEBAR
@@ -164,10 +214,7 @@ if menu == "Form Kunjungan":
         info_kanan=f"{sekarang_wita.strftime('%d-%m-%Y | %H:%M')} WITA",
     )
 
-    if os.path.exists("BNI.png"):
-        c1, c2, c3 = st.columns([2, 1, 2])
-        with c2:
-            st.image("BNI.png", width=200)
+    tampil_logo_bni("BNI.png")
 
     st.markdown("<div class='bni-title'>📝 Buku Tamu</div>", unsafe_allow_html=True)
     st.caption(f"{sapaan_waktu_bni(sekarang_wita)}! Silakan isi data kunjungan Anda pada formulir di bawah ini.")
@@ -332,9 +379,7 @@ else:
 
                     # Grafik ringkasan tujuan kunjungan
                     data_grafik = susun_data_grafik_tujuan(tabel_output)
-                    if data_grafik:
-                        st.markdown("**📊 Grafik Jumlah Kunjungan per Tujuan**")
-                        st.bar_chart(data_grafik, color="#F15A23")
+                    tampil_grafik_tujuan_bni(data_grafik)
 
                     st.table(tabel_output)
 
