@@ -117,6 +117,7 @@ def validasi_nomor_kontak(nomor: str) -> bool:
 def tampil_header_bni(
     judul="Digital Log Kunjungan BNI",
     subjudul="Sistem Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk",
+    slogan="Melayani Negeri, Kebanggaan Bangsa",
     info_kanan="",
 ):
     badge_html = (
@@ -128,7 +129,8 @@ def tampil_header_bni(
         f"""
         <div class="bni-banner">
             <div>
-                <h1 class="bni-banner-title">🏦 {judul}</h1>
+                <h1 class="bni-banner-title" style="font-size: 2.15rem; font-weight: 800; line-height: 1.2; margin-bottom: 6px;">{judul}</h1>
+                <div style="font-size: 1.05rem; font-weight: 700; color: #FFD1A9; letter-spacing: 0.4px; margin-bottom: 4px;">&ldquo;{slogan}&rdquo;</div>
                 <p class="bni-banner-sub">{subjudul}</p>
             </div>
             {badge_html}
@@ -211,10 +213,9 @@ if menu == "Form Kunjungan":
     tampil_header_bni(
         judul="Digital Log Kunjungan BNI",
         subjudul="Sistem Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk",
+        slogan="Melayani Negeri, Kebanggaan Bangsa",
         info_kanan=f"{sekarang_wita.strftime('%d-%m-%Y | %H:%M')} WITA",
     )
-
-    tampil_logo_bni("BNI.png")
 
     st.markdown("<div class='bni-title'>📝 Buku Tamu</div>", unsafe_allow_html=True)
     st.caption(f"{sapaan_waktu_bni(sekarang_wita)}! Silakan isi data kunjungan Anda pada formulir di bawah ini.")
@@ -367,31 +368,3 @@ else:
                     params.append(f"%{tujuan_cari.strip()}%")
 
                 query += " ORDER BY tgl DESC, jam DESC"
-
-                cursor.execute(query, tuple(params))
-                data = cursor.fetchall()
-                conn.close()
-
-                if data:
-                    tabel_output = susun_baris_tabel(data)
-
-                    st.metric("Total Kunjungan", len(tabel_output))
-
-                    # Grafik ringkasan tujuan kunjungan
-                    data_grafik = susun_data_grafik_tujuan(tabel_output)
-                    tampil_grafik_tujuan_bni(data_grafik)
-
-                    st.table(tabel_output)
-
-                    st.download_button(
-                        label="⬇️ Unduh Rekapitulasi (CSV)",
-                        data=buat_csv_bytes(tabel_output),
-                        file_name=f"rekap_tamu_bni_{sekarang_wita.strftime('%Y%m%d_%H%M%S')}.csv",
-                        mime="text/csv",
-                    )
-                else:
-                    st.info("Tidak ada data ditemukan untuk kriteria tersebut.")
-            except Exception as e:
-                st.error(f"Error memuat data: {e}")
-    elif pwd:
-        st.error("Sandi Salah!")
