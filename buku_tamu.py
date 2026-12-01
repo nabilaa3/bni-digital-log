@@ -368,3 +368,31 @@ else:
                     params.append(f"%{tujuan_cari.strip()}%")
 
                 query += " ORDER BY tgl DESC, jam DESC"
+
+                cursor.execute(query, tuple(params))
+                data = cursor.fetchall()
+                conn.close()
+
+                if data:
+                    tabel_output = susun_baris_tabel(data)
+
+                    st.metric("Total Kunjungan", len(tabel_output))
+
+                    # Grafik ringkasan tujuan kunjungan
+                    data_grafik = susun_data_grafik_tujuan(tabel_output)
+                    tampil_grafik_tujuan_bni(data_grafik)
+
+                    st.table(tabel_output)
+
+                    st.download_button(
+                        label="⬇️ Unduh Rekapitulasi (CSV)",
+                        data=buat_csv_bytes(tabel_output),
+                        file_name=f"rekap_tamu_bni_{sekarang_wita.strftime('%Y%m%d_%H%M%S')}.csv",
+                        mime="text/csv",
+                    )
+                else:
+                    st.info("Tidak ada data ditemukan untuk kriteria tersebut.")
+            except Exception as e:
+                st.error(f"Error memuat data: {e}")
+    elif pwd:
+        st.error("Sandi Salah!")
