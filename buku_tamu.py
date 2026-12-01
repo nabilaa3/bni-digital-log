@@ -154,27 +154,11 @@ def tampil_kartu_bukti(kode_kunjungan, nama_tamu, tujuan):
 
 
 def tampil_logo_bni(path_logo="BNI.png"):
-    """Menampilkan logo BNI dengan bingkai kartu lembut agar lebih menyatu dengan halaman."""
+    """Menampilkan logo BNI secara langsung tanpa bingkai kotak tambahan."""
     if os.path.exists(path_logo):
-        c1, c2, c3 = st.columns([1.8, 1.4, 1.8])
+        c1, c2, c3 = st.columns([2, 1, 2])
         with c2:
-            st.markdown(
-                """
-                <div style="
-                    background: linear-gradient(135deg, #FFFFFF 0%, #F4F9FA 100%);
-                    border: 1px solid #D8E6EA;
-                    border-bottom: 3px solid #F15A23;
-                    border-radius: 14px;
-                    padding: 14px 18px;
-                    text-align: center;
-                    box-shadow: 0 4px 14px rgba(0, 102, 119, 0.06);
-                    margin-bottom: 10px;
-                ">
-                """,
-                unsafe_allow_html=True,
-            )
-            st.image(path_logo, width=180)
-            st.markdown("</div>", unsafe_allow_html=True)
+            st.image(path_logo, width=190)
 
 
 def tampil_grafik_tujuan_bni(data_grafik: dict[str, int]):
