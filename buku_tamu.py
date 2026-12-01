@@ -69,8 +69,8 @@ def susun_baris_tabel(rows) -> list[dict]:
             "Nama": str(r[2]).strip() if r[2] else "-",
             "Tanggal": str(r[0]) if r[0] else "-",
             "Jam": format_jam(r[1]),
-            "Alamat": str(r[3]).strip() if r[3] else "-",
             "Kontak": str(r[4]).strip() if r[4] else "-",
+            "Alamat": str(r[3]).strip() if r[3] else "-",
             "Tujuan": tujuan_murni,
         })
     return hasil
@@ -79,7 +79,7 @@ def susun_baris_tabel(rows) -> list[dict]:
 def buat_csv_bytes(data_tabel: list[dict]) -> bytes:
     """Membuat file CSV UTF-8 dengan BOM agar nyaman dibuka di Excel."""
     buffer = io.StringIO()
-    kolom = ["No. Kunjungan", "Nama", "Tanggal", "Jam", "Alamat", "Kontak", "Tujuan"]
+    kolom = ["No. Kunjungan", "Nama", "Tanggal", "Jam", "Kontak", "Alamat", "Tujuan"]
     writer = csv.DictWriter(buffer, fieldnames=kolom)
     writer.writeheader()
     writer.writerows(data_tabel)
