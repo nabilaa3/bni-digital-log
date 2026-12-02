@@ -187,6 +187,38 @@ def tampil_grafik_tujuan_bni(data_grafik: dict[str, int]):
     st.markdown("</div>", unsafe_allow_html=True)
 
 
+def ambil_pilihan_tujuan() -> tuple[str, str]:
+    """Menampilkan pilihan tujuan beserta opsi Isi Sendiri yang bisa diketik."""
+    daftar_pilihan = [
+        "Akad Kredit",
+        "Ada Janji",
+        "Pembukaan Rekening / Layanan CS",
+        "Pengantaran Dokumen",
+        "Konsultasi Pinjaman / KUR",
+        "Lainnya",
+        "Isi Sendiri",
+    ]
+    try:
+        pilihan = st.selectbox(
+            "Tujuan Kunjungan",
+            daftar_pilihan,
+            accept_new_options=True,
+        )
+    except TypeError:
+        pilihan = st.selectbox(
+            "Tujuan Kunjungan",
+            daftar_pilihan,
+        )
+
+    tujuan_ketik = ""
+    if pilihan == "Isi Sendiri":
+        tujuan_ketik = st.text_input(
+            "Ketik Tujuan Kunjungan",
+            placeholder="Ketik tujuan kedatangan Anda di sini...",
+        )
+    return str(pilihan or ""), tujuan_ketik
+
+
 sekarang_wita = waktu_wita_sekarang()
 
 # SIDEBAR
@@ -206,72 +238,56 @@ if menu == "Form Kunjungan":
     st.markdown("<div class='bni-title'>📝 Buku Tamu</div>", unsafe_allow_html=True)
     st.caption(f"{sapaan_waktu_bni(sekarang_wita)}! Silakan isi data kunjungan Anda pada formulir di bawah ini.")
 
-    pilihan_tujuan = st.selectbox(
-        "Tujuan Kunjungan",
-        [
-            "Akad Kredit",
-            "Ada Janji",
-            "Pembukaan Rekening / Layanan CS",
-            "Pengantaran Dokumen",
-            "Konsultasi Pinjaman / KUR",
-            "Lainnya",
-            "Isi Sendiri",
-        ],
-    )
-
     with st.form("form_tamu", clear_on_submit=True):
         nama = st.text_input("Nama")
         telp = st.text_input("Nomor Telepon / WA")
         alamat = st.text_area("Alamat")
-        tujuan_ketik = (
-            st.text_input("Ketik Tujuan Kunjungan", placeholder="Ketik tujuan kedatangan Anda...")
-            if pilihan_tujuan == "Isi Sendiri"
-            else ""
-        )
 
-        if st.form_submit_button("Simpan Data"):
-            nama_bersih = nama.strip()
-            telp_bersih = telp.strip()
-            alamat_bersih = alamat.strip()
-            tujuan_bersih = tujuan_ketik.strip() if pilihan_tujuan == "Isi Sendiri" else pilihan_tujuan
+    pilihan_tujuan, tujuan_ketik = ambil_pilihan_tujuan()
 
-            if pilihan_tujuan == "Isi Sendiri" and not tujuan_bersih:
-                st.error("Mohon ketikkan tujuan kunjungan Anda!")
-            elif nama_bersih and telp_bersih and alamat_bersih:
-                if not validasi_nomor_kontak(telp_bersih):
-                    st.error("Mohon masukkan Nomor Telepon / WA yang valid (minimal 8 digit angka).")
-                else:
-                    waktu_simpan = waktu_wita_sekarang()
-                    tgl_simpan = waktu_simpan.strftime("%Y-%m-%d")
-                    jam_simpan = waktu_simpan.strftime("%H:%M:%S")
+    if st.button("Simpan Data"):
+        nama_bersih = nama.strip()
+        telp_bersih = telp.strip()
+        alamat_bersih = alamat.strip()
+        tujuan_bersih = tujuan_ketik.strip() if pilihan_tujuan == "Isi Sendiri" else pilihan_tujuan.strip()
 
-                    try:
-                        conn = get_db_connection()
-                        cursor = conn.cursor()
-
-                        # Hitung nomor antrean/bukti kunjungan pada tanggal tersebut lalu simpan bersama tujuan
-                        cursor.execute("SELECT COUNT(*) FROM tabel_tamu WHERE tgl = %s", (tgl_simpan,))
-                        urutan_hari_ini = cursor.fetchone()[0] + 1
-                        kode_kunjungan = f"BNI-{urutan_hari_ini:03d}"
-                        tujuan_tersimpan = susun_tujuan_tersimpan(kode_kunjungan, tujuan_bersih)
-
-                        cursor.execute(
-                            """
-                            INSERT INTO tabel_tamu (tgl, jam, nama, alamat, telp, tujuan)
-                            VALUES (%s, %s, %s, %s, %s, %s)
-                            """,
-                            (tgl_simpan, jam_simpan, nama_bersih, alamat_bersih, telp_bersih, tujuan_tersimpan),
-                        )
-                        conn.commit()
-                        conn.close()
-
-                        tujuan_tampil = bersihkan_tujuan(tujuan_bersih)
-                        st.success(f"Data kunjungan {nama_bersih} berhasil disimpan ({tgl_simpan} {jam_simpan} WITA).")
-                        tampil_kartu_bukti(kode_kunjungan, nama_bersih, tujuan_tampil)
-                    except Exception as e:
-                        st.error(f"Gagal menyimpan data: {e}")
+        if not tujuan_bersih:
+            st.error("Mohon pilih atau ketikkan tujuan kunjungan Anda!")
+        elif nama_bersih and telp_bersih and alamat_bersih:
+            if not validasi_nomor_kontak(telp_bersih):
+                st.error("Mohon masukkan Nomor Telepon / WA yang valid (minimal 8 digit angka).")
             else:
-                st.error("Mohon lengkapi kolom Nama, Nomor Telepon / WA, dan Alamat!")
+                waktu_simpan = waktu_wita_sekarang()
+                tgl_simpan = waktu_simpan.strftime("%Y-%m-%d")
+                jam_simpan = waktu_simpan.strftime("%H:%M:%S")
+
+                try:
+                    conn = get_db_connection()
+                    cursor = conn.cursor()
+
+                    # Hitung nomor antrean/bukti kunjungan pada tanggal tersebut lalu simpan bersama tujuan
+                    cursor.execute("SELECT COUNT(*) FROM tabel_tamu WHERE tgl = %s", (tgl_simpan,))
+                    urutan_hari_ini = cursor.fetchone()[0] + 1
+                    kode_kunjungan = f"BNI-{urutan_hari_ini:03d}"
+                    tujuan_tersimpan = susun_tujuan_tersimpan(kode_kunjungan, tujuan_bersih)
+
+                    cursor.execute(
+                        """
+                        INSERT INTO tabel_tamu (tgl, jam, nama, alamat, telp, tujuan)
+                        VALUES (%s, %s, %s, %s, %s, %s)
+                        """,
+                        (tgl_simpan, jam_simpan, nama_bersih, alamat_bersih, telp_bersih, tujuan_tersimpan),
+                    )
+                    conn.commit()
+                    conn.close()
+
+                    tujuan_tampil = bersihkan_tujuan(tujuan_bersih)
+                    st.success(f"Data kunjungan {nama_bersih} berhasil disimpan ({tgl_simpan} {jam_simpan} WITA).")
+                    tampil_kartu_bukti(kode_kunjungan, nama_bersih, tujuan_tampil)
+                except Exception as e:
+                    st.error(f"Gagal menyimpan data: {e}")
+        else:
+            st.error("Mohon lengkapi kolom Nama, Nomor Telepon / WA, dan Alamat!")
 
     st.markdown("---")
     st.subheader("👥 Tamu yang Datang Hari Ini")
