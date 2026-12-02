@@ -206,42 +206,42 @@ if menu == "Form Kunjungan":
     st.markdown("<div class='bni-title'>📝 Buku Tamu</div>", unsafe_allow_html=True)
     st.caption(f"{sapaan_waktu_bni(sekarang_wita)}! Silakan isi data kunjungan Anda pada formulir di bawah ini.")
 
+    pilihan_tujuan = st.selectbox(
+        "Tujuan Kunjungan",
+        [
+            "Akad Kredit",
+            "Ada Janji",
+            "Pembukaan Rekening / Layanan CS",
+            "Pengantaran Dokumen",
+            "Konsultasi Pinjaman / KUR",
+            "Lainnya",
+            "Keterangan",
+        ],
+    )
+
     # Diletakkan di dalam st.form agar tidak memicu rerun sebelum tombol simpan ditekan
     with st.form("form_tamu", clear_on_submit=True):
         nama = st.text_input("Nama")
         telp = st.text_input("Nomor Telepon / WA")
         alamat = st.text_area("Alamat")
-
-        pilihan_tujuan = st.selectbox(
-            "Tujuan Kunjungan",
-            [
-                "Akad Kredit",
-                "Ada Janji",
-                "Pembukaan Rekening / Layanan CS",
-                "Pengantaran Dokumen",
-                "Konsultasi Pinjaman / KUR",
-                "Lainnya",
-                "Keterangan",
-            ],
-        )
-        keterangan_tujuan = st.text_input(
-            "Keterangan",
-            placeholder="Ketik tujuan kunjungan jika memilih Keterangan...",
+        keterangan_sendiri = (
+            st.text_input("Isi Keterangan Tujuan Kunjungan", placeholder="Ketik tujuan kunjungan Anda...")
+            if pilihan_tujuan == "Keterangan"
+            else ""
         )
 
         if st.form_submit_button("Simpan Data"):
             nama_bersih = nama.strip()
             telp_bersih = telp.strip()
             alamat_bersih = alamat.strip()
-            keterangan_bersih = keterangan_tujuan.strip()
 
             if pilihan_tujuan == "Keterangan":
-                tujuan_bersih = keterangan_bersih
+                tujuan_bersih = keterangan_sendiri.strip()
             else:
                 tujuan_bersih = pilihan_tujuan
 
             if pilihan_tujuan == "Keterangan" and not tujuan_bersih:
-                st.error("Mohon ketikkan tujuan kunjungan pada kolom Keterangan!")
+                st.error("Mohon ketikkan tujuan kunjungan Anda pada kolom Keterangan!")
             elif nama_bersih and telp_bersih and alamat_bersih:
                 if not validasi_nomor_kontak(telp_bersih):
                     st.error("Mohon masukkan Nomor Telepon / WA yang valid (minimal 8 digit angka).")
