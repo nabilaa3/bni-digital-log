@@ -311,4 +311,80 @@ if menu == "Form Kunjungan":
         else:
             st.info("Belum ada data tamu hari ini.")
     except Exception as e:
-        st.error(f"Error memuat
+        st.error(f"Error memuat data hari ini: {e}")
+
+# HALAMAN 2: REKAPITULASI
+else:
+    st.markdown("<div class='bni-title'>🔒 Dashboard Rekapitulasi</div>", unsafe_allow_html=True)
+    pwd = st.text_input("Masukkan Sandi Admin:", type="password")
+
+    if pwd == "admin123":
+        st.success("Akses Diterima!")
+
+        daftar_tahun = [2025, 2026, 2027, 2028, 2029, 2030]
+        idx_tahun_default = daftar_tahun.index(sekarang_wita.year) if sekarang_wita.year in daftar_tahun else 1
+
+        c1, c2, c3, c4, c5 = st.columns([1, 1, 1.2, 1.5, 1.3])
+        hari = c1.selectbox("Tanggal", ["-"] + list(range(1, 32)), index=sekarang_wita.day)
+        bulan = c2.selectbox("Bulan", ["-"] + list(range(1, 13)), index=sekarang_wita.month)
+        tahun = c3.selectbox("Tahun", daftar_tahun, index=idx_tahun_default)
+        nama_cari = c4.text_input("Cari Nama Tamu:")
+        tujuan_cari = c5.text_input("Filter Tujuan:")
+
+        if st.button("Cari Sekarang"):
+            try:
+                conn = get_db_connection()
+                cursor = conn.cursor()
+
+                query = """
+                    SELECT tgl, jam, nama, alamat, telp, tujuan
+                    FROM tabel_tamu
+                    WHERE YEAR(tgl) = %s
+                """
+                params = [tahun]
+
+                if bulan != "-":
+                    query += " AND MONTH(tgl) = %s"
+                    params.append(bulan)
+
+                if hari != "-":
+                    query += " AND DAY(tgl) = %s"
+                    params.append(hari)
+
+                if nama_cari.strip():
+                    query += " AND nama LIKE %s"
+                    params.append(f"%{nama_cari.strip()}%")
+
+                if tujuan_cari.strip():
+                    query += " AND tujuan LIKE %s"
+                    params.append(f"%{tujuan_cari.strip()}%")
+
+                query += " ORDER BY tgl DESC, jam DESC"
+
+                cursor.execute(query, tuple(params))
+                data = cursor.fetchall()
+                conn.close()
+
+                if data:
+                    tabel_output = susun_baris_tabel(data)
+
+                    st.metric("Total Kunjungan", len(tabel_output))
+
+                    # Grafik ringkasan tujuan kunjungan
+                    data_grafik = susun_data_grafik_tujuan(tabel_output)
+                    tampil_grafik_tujuan_bni(data_grafik)
+
+                    st.table(tabel_output)
+
+                    st.download_button(
+                        label="⬇️ Unduh Rekapitulasi (CSV)",
+                        data=buat_csv_bytes(tabel_output),
+                        file_name=f"rekap_tamu_bni_{sekarang_wita.strftime('%Y%m%d_%H%M%S')}.csv",
+                        mime="text/csv",
+                    )
+                else:
+                    st.info("Tidak ada data ditemukan untuk kriteria tersebut.")
+            except Exception as e:
+                st.error(f"Error memuat data: {e}")
+    elif pwd:
+        st.error("Sandi Salah!")
