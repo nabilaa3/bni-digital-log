@@ -202,18 +202,21 @@ def ambil_pilihan_tujuan() -> tuple[str, str]:
         pilihan = st.selectbox(
             "Tujuan Kunjungan",
             daftar_pilihan,
+            key="pilihan_tujuan_kunjungan",
             accept_new_options=True,
         )
     except TypeError:
         pilihan = st.selectbox(
             "Tujuan Kunjungan",
             daftar_pilihan,
+            key="pilihan_tujuan_kunjungan",
         )
 
     tujuan_ketik = ""
     if pilihan == "Isi Sendiri":
         tujuan_ketik = st.text_input(
             "Ketik Tujuan Kunjungan",
+            key="input_tujuan_isi_sendiri",
             placeholder="Ketik tujuan kedatangan Anda di sini...",
         )
     return str(pilihan or ""), tujuan_ketik
