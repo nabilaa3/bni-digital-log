@@ -187,41 +187,6 @@ def tampil_grafik_tujuan_bni(data_grafik: dict[str, int]):
     st.markdown("</div>", unsafe_allow_html=True)
 
 
-def ambil_pilihan_tujuan() -> tuple[str, str]:
-    """Menampilkan pilihan tujuan beserta opsi Isi Sendiri yang bisa diketik."""
-    daftar_pilihan = [
-        "Akad Kredit",
-        "Ada Janji",
-        "Pembukaan Rekening / Layanan CS",
-        "Pengantaran Dokumen",
-        "Konsultasi Pinjaman / KUR",
-        "Lainnya",
-        "Isi Sendiri",
-    ]
-    try:
-        pilihan = st.selectbox(
-            "Tujuan Kunjungan",
-            daftar_pilihan,
-            key="pilihan_tujuan_kunjungan",
-            accept_new_options=True,
-        )
-    except TypeError:
-        pilihan = st.selectbox(
-            "Tujuan Kunjungan",
-            daftar_pilihan,
-            key="pilihan_tujuan_kunjungan",
-        )
-
-    tujuan_ketik = ""
-    if pilihan == "Isi Sendiri":
-        tujuan_ketik = st.text_input(
-            "Ketik Tujuan Kunjungan",
-            key="input_tujuan_isi_sendiri",
-            placeholder="Ketik tujuan kedatangan Anda di sini...",
-        )
-    return str(pilihan or ""), tujuan_ketik
-
-
 sekarang_wita = waktu_wita_sekarang()
 
 # SIDEBAR
@@ -245,10 +210,27 @@ if menu == "Form Kunjungan":
         nama = st.text_input("Nama")
         telp = st.text_input("Nomor Telepon / WA")
         alamat = st.text_area("Alamat")
+        pilihan_tujuan = st.selectbox(
+            "Tujuan Kunjungan",
+            [
+                "Akad Kredit",
+                "Ada Janji",
+                "Pembukaan Rekening / Layanan CS",
+                "Pengantaran Dokumen",
+                "Konsultasi Pinjaman / KUR",
+                "Lainnya",
+                "Isi Sendiri",
+            ],
+            key="pilihan_tujuan_kunjungan",
+        )
+        tujuan_ketik = st.text_input(
+            "Ketik Tujuan Kunjungan",
+            key="input_tujuan_isi_sendiri",
+            placeholder="Ketik tujuan kedatangan Anda di sini...",
+        )
+        submitted = st.form_submit_button("Simpan Data")
 
-    pilihan_tujuan, tujuan_ketik = ambil_pilihan_tujuan()
-
-    if st.button("Simpan Data"):
+    if submitted:
         nama_bersih = nama.strip()
         telp_bersih = telp.strip()
         alamat_bersih = alamat.strip()
