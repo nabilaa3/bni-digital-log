@@ -210,17 +210,18 @@ if menu == "Form Kunjungan":
         nama = st.text_input("Nama")
         telp = st.text_input("Nomor Telepon / WA")
         alamat = st.text_area("Alamat")
+
+        daftar_pilihan_tujuan = [
+            "Akad Kredit",
+            "Ada Janji",
+            "Pengantaran Dokumen",
+            "Konsultasi Pinjaman / KUR",
+            "Lainnya",
+            "Isi Sendiri",
+        ]
         pilihan_tujuan = st.selectbox(
             "Tujuan Kunjungan",
-            [
-                "Akad Kredit",
-                "Ada Janji",
-                "Pembukaan Rekening / Layanan CS",
-                "Pengantaran Dokumen",
-                "Konsultasi Pinjaman / KUR",
-                "Lainnya",
-                "Isi Sendiri",
-            ],
+            daftar_pilihan_tujuan,
             key="pilihan_tujuan_kunjungan",
         )
         tujuan_ketik = st.text_input(
@@ -228,13 +229,21 @@ if menu == "Form Kunjungan":
             key="input_tujuan_isi_sendiri",
             placeholder="Ketik tujuan kedatangan Anda di sini...",
         )
+
         submitted = st.form_submit_button("Simpan Data")
 
     if submitted:
         nama_bersih = nama.strip()
         telp_bersih = telp.strip()
         alamat_bersih = alamat.strip()
-        tujuan_bersih = tujuan_ketik.strip() if pilihan_tujuan == "Isi Sendiri" else pilihan_tujuan.strip()
+        ketikan_bersih = tujuan_ketik.strip()
+
+        if pilihan_tujuan == "Isi Sendiri":
+            tujuan_bersih = ketikan_bersih
+        elif ketikan_bersih:
+            tujuan_bersih = ketikan_bersih
+        else:
+            tujuan_bersih = pilihan_tujuan.strip()
 
         if not tujuan_bersih:
             st.error("Mohon pilih atau ketikkan tujuan kunjungan Anda!")
