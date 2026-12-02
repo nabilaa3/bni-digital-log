@@ -116,7 +116,7 @@ def validasi_nomor_kontak(nomor: str) -> bool:
 
 def tampil_header_bni(
     judul="Digital Log Kunjungan BNI",
-    subjudul="Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk",
+    subjudul="Sistem Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk",
     slogan="Melayani Negeri, Kebanggaan Bangsa",
     info_kanan="",
 ):
@@ -196,7 +196,7 @@ menu = st.sidebar.selectbox("Menu Navigasi", ["Form Kunjungan", "Buka Rekapitula
 if menu == "Form Kunjungan":
     tampil_header_bni(
         judul="Digital Log Kunjungan BNI",
-        subjudul="Sistem Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk. KCU Manado",
+        subjudul="Sistem Buku Tamu & Resepsionis Digital • PT Bank Negara Indonesia (Persero) Tbk",
         slogan="Melayani Negeri, Kebanggaan Bangsa",
         info_kanan=f"{sekarang_wita.strftime('%d-%m-%Y | %H:%M')} WITA",
     )
@@ -211,6 +211,7 @@ if menu == "Form Kunjungan":
         nama = st.text_input("Nama")
         telp = st.text_input("Nomor Telepon / WA")
         alamat = st.text_area("Alamat")
+
         pilihan_tujuan = st.selectbox(
             "Tujuan Kunjungan",
             [
@@ -220,16 +221,28 @@ if menu == "Form Kunjungan":
                 "Pengantaran Dokumen",
                 "Konsultasi Pinjaman / KUR",
                 "Lainnya",
+                "Keterangan",
             ],
+        )
+        keterangan_tujuan = st.text_input(
+            "Keterangan",
+            placeholder="Ketik tujuan kunjungan jika memilih Keterangan...",
         )
 
         if st.form_submit_button("Simpan Data"):
             nama_bersih = nama.strip()
             telp_bersih = telp.strip()
             alamat_bersih = alamat.strip()
-            tujuan_bersih = pilihan_tujuan
+            keterangan_bersih = keterangan_tujuan.strip()
 
-            if nama_bersih and telp_bersih and alamat_bersih:
+            if pilihan_tujuan == "Keterangan":
+                tujuan_bersih = keterangan_bersih
+            else:
+                tujuan_bersih = pilihan_tujuan
+
+            if pilihan_tujuan == "Keterangan" and not tujuan_bersih:
+                st.error("Mohon ketikkan tujuan kunjungan pada kolom Keterangan!")
+            elif nama_bersih and telp_bersih and alamat_bersih:
                 if not validasi_nomor_kontak(telp_bersih):
                     st.error("Mohon masukkan Nomor Telepon / WA yang valid (minimal 8 digit angka).")
                 else:
