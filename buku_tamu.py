@@ -336,36 +336,35 @@ if menu == "Form Kunjungan":
         "Isi Sendiri",
     ]
 
-    # Tujuan Kunjungan di luar st.form agar langsung berubah saat "Isi Sendiri" dipilih
-    if st.session_state.mode_isi_sendiri:
-        kol_tujuan, kol_reset = st.columns([11, 1])
-        with kol_tujuan:
-            tujuan_terpilih = st.text_input(
-                "Tujuan Kunjungan",
-                key="tujuan_ketik_langsung",
-                placeholder="Ketik tujuan kunjungan Anda di sini...",
-            )
-        with kol_reset:
-            st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
-            if st.button("↩", help="Kembali ke pilihan tujuan"):
-                st.session_state.mode_isi_sendiri = False
-                st.rerun()
-    else:
-        pilihan_dropdown = st.selectbox(
-            "Tujuan Kunjungan",
-            daftar_pilihan_tujuan,
-            key="pilihan_tujuan_dropdown",
-        )
-        if pilihan_dropdown == "Isi Sendiri":
-            st.session_state.mode_isi_sendiri = True
-            st.rerun()
-        tujuan_terpilih = pilihan_dropdown
-
     with st.form("form_tamu", clear_on_submit=True):
         nama = st.text_input("Nama")
         telp = st.text_input("Nomor Telepon / WA")
         alamat = st.text_area("Alamat")
+
+        if st.session_state.mode_isi_sendiri:
+            kol_tujuan, kol_reset = st.columns([11, 1])
+            with kol_tujuan:
+                tujuan_terpilih = st.text_input(
+                    "Tujuan Kunjungan",
+                    key="tujuan_ketik_langsung",
+                    placeholder="Ketik tujuan kunjungan Anda di sini...",
+                )
+            with kol_reset:
+                st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+                reset_tujuan = st.form_submit_button("↩", help="Kembali ke pilihan tujuan")
+        else:
+            reset_tujuan = False
+            tujuan_terpilih = st.selectbox(
+                "Tujuan Kunjungan",
+                daftar_pilihan_tujuan,
+                key="pilihan_tujuan_dropdown",
+            )
+
         submitted = st.form_submit_button("Simpan Data")
+
+    if reset_tujuan:
+        st.session_state.mode_isi_sendiri = False
+        st.rerun()
 
     if submitted:
         nama_bersih = nama.strip()
@@ -373,7 +372,10 @@ if menu == "Form Kunjungan":
         alamat_bersih = alamat.strip()
         tujuan_bersih = (tujuan_terpilih or "").strip()
 
-        if not tujuan_bersih or tujuan_bersih == "Isi Sendiri":
+        if tujuan_bersih == "Isi Sendiri" and not st.session_state.mode_isi_sendiri:
+            st.session_state.mode_isi_sendiri = True
+            st.rerun()
+        elif not tujuan_bersih or tujuan_bersih == "Isi Sendiri":
             st.error("Mohon pilih atau ketikkan tujuan kunjungan Anda!")
         elif nama_bersih and telp_bersih and alamat_bersih:
             if not validasi_nomor_kontak(telp_bersih):
