@@ -3,7 +3,6 @@ import html
 import io
 import os
 import re
-import uuid
 from datetime import datetime, timedelta, timezone
 import streamlit as st
 import streamlit.components.v1 as components
@@ -17,7 +16,6 @@ atur_tampilan_bni()
 
 WITA = timezone(timedelta(hours=8))
 ADMIN_PASSWORD = os.getenv("BNI_ADMIN_PASSWORD") or st.secrets.get("ADMIN_PASSWORD", "admin123")
-FOLDER_UPLOAD = "uploads"
 
 
 def waktu_wita_sekarang() -> datetime:
@@ -72,21 +70,6 @@ def nomor_urut_berikutnya(rows_tujuan) -> int:
         if cocok:
             maks = max(maks, int(cocok.group(1)))
     return maks + 1
-
-
-def simpan_gambar_kunjungan(uploaded_file, folder_simpan: str = FOLDER_UPLOAD) -> str | None:
-    """Menyimpan file gambar yang diunggah ke folder lokal dan mengembalikan path-nya."""
-    if uploaded_file is None:
-        return None
-    os.makedirs(folder_simpan, exist_ok=True)
-    ekstensi = os.path.splitext(uploaded_file.name)[1].lower()
-    if ekstensi not in (".png", ".jpg", ".jpeg", ".webp"):
-        ekstensi = ".png"
-    nama_file = f"{uuid.uuid4().hex}{ekstensi}"
-    path_tujuan = os.path.join(folder_simpan, nama_file)
-    with open(path_tujuan, "wb") as f:
-        f.write(uploaded_file.getbuffer())
-    return path_tujuan
 
 
 def susun_baris_tabel(rows) -> list[dict]:
@@ -382,20 +365,6 @@ if menu == "Form Kunjungan":
         nama = st.text_input("Nama")
         telp = st.text_input("Nomor Telepon / WA")
         alamat = st.text_area("Alamat")
-
-        gambar_upload = st.file_uploader(
-            "Unggah Foto / Kartu / Dokumen (Opsional)",
-            type=["png", "jpg", "jpeg", "webp"],
-            key="upload_gambar_tamu",
-        )
-
-        if gambar_upload is not None:
-            st.image(
-                gambar_upload,
-                caption=f"Preview Gambar: {gambar_upload.name}",
-                width=260,
-            )
-
         submitted = st.form_submit_button("Simpan Data")
 
     if submitted:
@@ -413,7 +382,6 @@ if menu == "Form Kunjungan":
                 waktu_simpan = waktu_wita_sekarang()
                 tgl_simpan = waktu_simpan.strftime("%Y-%m-%d")
                 jam_simpan = waktu_simpan.strftime("%H:%M:%S")
-                path_gambar = simpan_gambar_kunjungan(gambar_upload)
 
                 try:
                     conn = get_db_connection()
@@ -438,9 +406,6 @@ if menu == "Form Kunjungan":
                     tujuan_tampil = bersihkan_tujuan(tujuan_bersih)
                     st.success(f"Data kunjungan {nama_bersih} berhasil disimpan ({tgl_simpan} {jam_simpan} WITA).")
                     tampil_kartu_bukti(kode_kunjungan, nama_bersih, tujuan_tampil)
-
-                    if path_gambar and os.path.exists(path_gambar):
-                        st.image(path_gambar, caption="Gambar Terlampir Kunjungan", width=260)
                 except Exception as e:
                     st.error(f"Gagal menyimpan data: {e}")
         else:
